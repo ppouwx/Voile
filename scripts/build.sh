@@ -24,7 +24,7 @@ D3DMETAL="$WORK/d3dmetal"
 DXMT="$WORK/dxmt"
 TOOLCHAIN="$WORK/toolchain/llvm-mingw"
 JOBS="$(sysctl -n hw.ncpu)"
-export MACOSX_DEPLOYMENT_TARGET=26.0
+export MACOSX_DEPLOYMENT_TARGET=15.0
 # LLVM's build takes cmake from the caller's PATH, such as build/pyenv's.
 CALLER_PATH="$PATH"
 # Build tools may stay arm64. Everything Wine loads is compiled for x86_64.

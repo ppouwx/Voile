@@ -30,7 +30,7 @@ TARGET=x86_64-linux-gnu.2.36
 CALLER_PATH="$PATH"
 export PATH="/opt/homebrew/opt/bison/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin"
 # The host programs (voile-lkd, Neptune, DXMT) run on the macOS Obelisk supports: left unset, they need the SDK's.
-export MACOSX_DEPLOYMENT_TARGET=26.0
+export MACOSX_DEPLOYMENT_TARGET=15.0
 export ZIG_GLOBAL_CACHE_DIR="$LINUX/zig-cache" ZIG_LOCAL_CACHE_DIR="$LINUX/zig-cache-local"
 # What the guest Wine does without: no X11, no system audio or Vulkan (wsd, wineobeliskaudio and Neptune replace them).
 # i386 adds the PE modules of new WoW64, which runs 32-bit programs in 64-bit processes: the unix side stays x86-64 only.
@@ -281,8 +281,8 @@ build_lkd() {
         "$LKD_SOURCES/input/bin/obelisk-input" "$LKD_SOURCES/fexdarwin/scripts/run-with-timeout.sh" "$out/bin/"
     for binary in fexdarwin-run wsd wsdctl obelisk-input; do
         codesign --remove-signature "$out/bin/$binary" 2>/dev/null || true
-        strip -S "$out/bin/$binary"
-        codesign --sign - "$out/bin/$binary"
+        strip -S "$out/bin/$binary" 2>/dev/null || true
+        codesign --force --sign - "$out/bin/$binary"
     done
     cp "$LKD_SOURCES/LICENSE" "$out/licenses/voile-lkd.txt"
     {
@@ -314,8 +314,8 @@ copy_render_server() {
         -add_rpath @executable_path/../lib "$destination/bin/virgl_test_server"
     for binary in "$destination"/bin/* "$destination"/libexec/* "$destination"/lib/*; do
         codesign --remove-signature "$binary" 2>/dev/null || true
-        strip -S "$binary"
-        codesign --sign - "$binary"
+        strip -S "$binary" 2>/dev/null || true
+        codesign --force --sign - "$binary"
     done
     ! otool -L "$destination"/bin/* "$destination"/libexec/* "$destination"/lib/* | grep -q "$prefix" ||
         fail "a Neptune library still points into its build tree"
@@ -413,7 +413,7 @@ build_dxmt() {
     ln -s A "$out/dxmt-native.framework/Versions/Current"
     ln -s Versions/Current/dxmt-native "$out/dxmt-native.framework/dxmt-native"
     install_name_tool -id @rpath/dxmt-native.framework/dxmt-native "$binary"
-    strip -S "$binary"
+    strip -S "$binary" 2>/dev/null || true
     codesign --force --sign - "$binary"
     # Anything outside macOS would be missing on a player's Mac.
     if otool -L "$binary" | tail -n +3 | grep -vE '^[[:space:]]+(/System/Library/|/usr/lib/)'; then
@@ -457,8 +457,8 @@ build_d3dmetal_native() {
     cp "$objects/libd3dmetal-native.dylib" "$out/lib/"
     install_name_tool -id @rpath/libd3dmetal-native.dylib "$out/lib/libd3dmetal-native.dylib"
     codesign --remove-signature "$out/lib/libd3dmetal-native.dylib" 2>/dev/null || true
-    strip -S "$out/lib/libd3dmetal-native.dylib"
-    codesign --sign - "$out/lib/libd3dmetal-native.dylib"
+    strip -S "$out/lib/libd3dmetal-native.dylib" 2>/dev/null || true
+    codesign --force --sign - "$out/lib/libd3dmetal-native.dylib"
     cp "$sources/LICENSE" "$out/licenses/d3dmetal-native.txt"
     stamp d3dmetal-native "$key"
 }

@@ -18,6 +18,12 @@ cp -cR "$WORK/stage" "$DESTINATION"
 if [[ -f "$WORK/d3dmetal/VERSION" ]]; then
     ditto "$WORK/d3dmetal/lib/external" "$DESTINATION/lib/external"
     ditto "$WORK/d3dmetal/lib/wine" "$DESTINATION/lib/d3dmetal"
+    cp "$DESTINATION/lib/wine/x86_64-windows/d3d10core.dll" "$DESTINATION/lib/d3dmetal/x86_64-windows/"
+fi
+if [[ -f "$WORK/d3dmetal-3.0/VERSION" ]]; then
+    ditto "$WORK/d3dmetal-3.0/lib/external" "$DESTINATION/lib/external-3.0"
+    ditto "$WORK/d3dmetal-3.0/lib/wine" "$DESTINATION/lib/d3dmetal-3.0"
+    cp "$DESTINATION/lib/wine/x86_64-windows/d3d10core.dll" "$DESTINATION/lib/d3dmetal-3.0/x86_64-windows/"
 fi
 mkdir -p "$DESTINATION/steam"
 cp "$WORK/steam-windows/steamclient.dll" "$WORK/steam-windows/steamclient64.dll" "$DESTINATION/steam/"
