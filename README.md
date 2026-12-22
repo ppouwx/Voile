@@ -1,3 +1,16 @@
+# Voile — macOS 15 Sequoia Port
+
+**macOS 15.0+ (Sequoia) fork of [Zagrios/Voile](https://github.com/Zagrios/Voile)** for [Obelisk macOS 15 Port](https://github.com/ppouwx/Obelisk).
+
+### What changed in this fork
+- Lowered `MACOSX_DEPLOYMENT_TARGET` to **`15.0`** across both the macOS Rosetta Wine build (`scripts/build.sh`) and the Linux `voile-lkd` + FEX + Neptune + DXMT + `d3dmetal-native` engine (`scripts/build-linux.sh`).
+- Added support for bundling **D3DMetal 3.0 (GPTK 3.0-3)** (`lib/d3dmetal-3.0` + `lib/external-3.0`) alongside **D3DMetal 4.0** (`lib/d3dmetal` + `lib/external`) in `scripts/install-dev.sh`.
+- Fixed `strip -S` compatibility on Xcode 26.3 toolchains (`__LINKEDIT` handling + ad-hoc re-signing).
+- **Note for macOS 15 `voile-lkd`:** Launch `fexdarwin-run` with `MallocNanoZone=0` so macOS 15's Nano zone at `0x6000_0000_0000` does not shrink the guest VA window and trigger `SIGSYS` in Wine's `PR_SET_SYSCALL_USER_DISPATCH` handler.
+- Includes Xbox `xgameruntime.dll` / `xgameruntime.so` in both macOS and Linux Wine builds.
+
+---
+
 # Voile
 
 **The Windows runtime of [Obelisk](https://github.com/Zagrios/obelisk).** Voile runs Windows games on Apple silicon Macs, as Proton runs them for Steam on Linux.
